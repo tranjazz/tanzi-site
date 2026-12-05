@@ -13,26 +13,23 @@ App Store Connect 要求两个**必须能打开**的网址：
 （`Tanzi/Core/ContentModeration.swift` 里的 `ModerationList`，地址写死为
 `https://tranjazz.github.io/tanzi-site/moderation.json`）。必须和 html 放在同一个仓库根目录。
 
-还有一个 `tanzi-4d4y-blocklist.user.js`：**电脑浏览器（Tampermonkey）里用的 4D4Y 屏蔽脚本**，和坛子 App 用同一份屏蔽列表
-（App 那边是 `BrowserBlocklistSync`，地址写死为 `https://tranjazz.github.io/tanzi-site/tanzi-4d4y-blocklist.user.js`）。
-同样放根目录。**传上去之前先把里面的 `apiToken` 填好**，见下面「浏览器屏蔽脚本要的 iCloud 设置」。
+还有一个 `tanzi-4d4y-blocklist.user.js`：**电脑浏览器（Tampermonkey）里用的 4D4Y 屏蔽脚本**
+（App 里「复制脚本地址」给的就是它，地址写死在 `PMBlacklistSync.scriptAddress`：`https://tranjazz.github.io/tanzi-site/tanzi-4d4y-blocklist.user.js`）。
+同样放根目录。不用填任何 token、不用后台设置。
 
-## 浏览器屏蔽脚本要的 iCloud 设置（只做一次）
+## 浏览器屏蔽脚本
 
-脚本和 App 读写的是 iCloud 里同一条记录：容器 `iCloud.jiang.tanzi`、私有库默认区、记录类型 `BlockList`、记录名 `blocklist.4d4y`、
-字段 `names`（String List）。浏览器要能读写，得在 [CloudKit 控制台](https://icloud.developer.apple.com/) 做三件事：
+名单就是 4D4Y 论坛自己的**短消息黑名单**（`pm.php?action=viewblack`）：脚本在浏览器里用你登着的论坛账号直接读写它，
+坛子 App 打开「设置 → 屏蔽列表 → 和论坛黑名单同步」读写的也是它，两边就是同一份。名单里的人发不了短消息给你（论坛黑名单本来的意思）。
 
-1. **建表结构**：Xcode 直接装一个调试版到登着 iCloud 的手机上，进 4D4Y 的「设置 → 屏蔽列表」，打开「和电脑浏览器同步（iCloud）」。
-   App 会在**开发环境**里建出 `BlockList` 这种记录和 `names` 这个字段（控制台 → Schema → Record Types 里能看到）。
-2. **发布到正式环境**：控制台 → 左下角 Deploy Schema Changes… → 确认里面有 `BlockList` → Deploy。不发布的话，App Store、TestFlight 装的
-   坛子一打开这个开关就报错（大意是正式环境里没有这个记录类型），浏览器脚本也读不到。
-3. **建一个给网页用的 API Token**：控制台 → 容器 `iCloud.jiang.tanzi` → Tokens & Keys（API Access）→ 新建 API Token，
-   名字随便（比如「4D4Y 屏蔽脚本」），Sign In Callback 选 **postMessage**，允许的来源填 `https://www.4d4y.com`。
-   把生成的 token 填进 `tanzi-4d4y-blocklist.user.js` 里的 `apiToken`，再传到 GitHub。
-   这个 token 本来就是写在网页里的、不是密码：每个人的名单在他自己的私有库里，拿着 token 也看不到别人的。
+- 装法：电脑上装 Tampermonkey（Chrome 的话，扩展页里 Tampermonkey 的「允许运行用户脚本」要打开），浏览器里打开上面那个地址，点安装。
+- 用法：4D4Y 右上角菜单最后多一个「黑名单」，点开右上角紫色面板（样子照旧版客户端的「HiPDA BlackList」脚本）；每一楼多一个「屏蔽」。
+- 装着那个旧脚本的，先在 Tampermonkey 里停用它：两个都开，菜单里两个「黑名单」、每一楼两个「屏蔽」。旧脚本用的 iCloud 对国区 Apple 账户也已经登不上了。
+- 出问题看浏览器 F12 → Console 里 `[坛子屏蔽]` 开头的几行。
 
-测试时：Xcode 装的调试版连的是开发环境，脚本里的 `environment` 临时改成 `'development'` 才看得到同一份；
-上架前改回 `'production'`。
+为什么不走 iCloud：苹果的 CloudKit 网页登录（CloudKit JS）不认中国大陆的 Apple 账户（iCloud 由云上贵州运营）——
+登录窗口给了凭据，CloudKit 服务器第一次用就回 421「没登录」。3.8 测试时试过（脚本 1.0.x），新旧两个脚本都一样，就改成了现在这样。
+CloudKit 控制台里那时建的 `BlockList` 记录类型、API Token 用不上了，留着不碍事，想清可以删掉 token。
 
 ## 内容来源
 
@@ -108,9 +105,14 @@ https://<你的用户名>.github.io/tanzi-site/privacy.html
     "4d4y":     { "users": ["someone"], "threads": [3469094], "posts": [71234567] },
     "chiphell": { "users": [], "threads": [], "posts": [] },
     "v2ex":     { "users": [], "threads": [], "posts": [-1234567] },
-    "nga":      { "users": [], "threads": [], "posts": [] }
+    "nga":      { "users": [], "threads": [], "posts": [] },
+    "enshan":   { "users": [], "threads": [], "posts": [] },
+    "stage1st": { "users": [], "threads": [], "posts": [] }
   }
 }
 ```
+
+六个论坛的键（`ForumSite.id`）：4D4Y 是 `4d4y`、Chiphell `chiphell`、V2EX `v2ex`、NGA `nga`、恩山 `enshan`、Stage1st `stage1st`，
+就是举报邮件「论坛：」后面括号里的那个。少一段不会出错（那个论坛当成没有要移除的），可键写错了那一段就不生效。
 
 **JSON 写错了 App 会忽略整份新名单、继续用上一份**，推之前可以用 `python -m json.tool moderation.json` 检查一下。
