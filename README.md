@@ -13,6 +13,27 @@ App Store Connect 要求两个**必须能打开**的网址：
 （`Tanzi/Core/ContentModeration.swift` 里的 `ModerationList`，地址写死为
 `https://tranjazz.github.io/tanzi-site/moderation.json`）。必须和 html 放在同一个仓库根目录。
 
+还有一个 `tanzi-4d4y-blocklist.user.js`：**电脑浏览器（Tampermonkey）里用的 4D4Y 屏蔽脚本**，和坛子 App 用同一份屏蔽列表
+（App 那边是 `BrowserBlocklistSync`，地址写死为 `https://tranjazz.github.io/tanzi-site/tanzi-4d4y-blocklist.user.js`）。
+同样放根目录。**传上去之前先把里面的 `apiToken` 填好**，见下面「浏览器屏蔽脚本要的 iCloud 设置」。
+
+## 浏览器屏蔽脚本要的 iCloud 设置（只做一次）
+
+脚本和 App 读写的是 iCloud 里同一条记录：容器 `iCloud.jiang.tanzi`、私有库默认区、记录类型 `BlockList`、记录名 `blocklist.4d4y`、
+字段 `names`（String List）。浏览器要能读写，得在 [CloudKit 控制台](https://icloud.developer.apple.com/) 做三件事：
+
+1. **建表结构**：Xcode 直接装一个调试版到登着 iCloud 的手机上，进 4D4Y 的「设置 → 屏蔽列表」，打开「和电脑浏览器同步（iCloud）」。
+   App 会在**开发环境**里建出 `BlockList` 这种记录和 `names` 这个字段（控制台 → Schema → Record Types 里能看到）。
+2. **发布到正式环境**：控制台 → 左下角 Deploy Schema Changes… → 确认里面有 `BlockList` → Deploy。不发布的话，App Store、TestFlight 装的
+   坛子一打开这个开关就报错（大意是正式环境里没有这个记录类型），浏览器脚本也读不到。
+3. **建一个给网页用的 API Token**：控制台 → 容器 `iCloud.jiang.tanzi` → Tokens & Keys（API Access）→ 新建 API Token，
+   名字随便（比如「4D4Y 屏蔽脚本」），Sign In Callback 选 **postMessage**，允许的来源填 `https://www.4d4y.com`。
+   把生成的 token 填进 `tanzi-4d4y-blocklist.user.js` 里的 `apiToken`，再传到 GitHub。
+   这个 token 本来就是写在网页里的、不是密码：每个人的名单在他自己的私有库里，拿着 token 也看不到别人的。
+
+测试时：Xcode 装的调试版连的是开发环境，脚本里的 `environment` 临时改成 `'development'` 才看得到同一份；
+上架前改回 `'production'`。
+
 ## 内容来源
 
 `privacy.html` 的正文**逐字取自** `Tanzi/Features/Settings/LegalScreens.swift` 里的
@@ -27,7 +48,7 @@ bash Tools/check_legal.sh
 ## 怎么发布（GitHub Pages，免费）
 
 1. 在 GitHub 建一个**公开**仓库，比如 `tanzi-site`
-2. 把这三个 html 和 `moderation.json` 传上去（放根目录，不要放子目录）
+2. 把这三个 html、`moderation.json` 和 `tanzi-4d4y-blocklist.user.js` 传上去（放根目录，不要放子目录）
 3. 仓库 → Settings → Pages → Source 选 `Deploy from a branch` → 分支 `main`、目录 `/ (root)` → Save
 4. 等一两分钟，地址是：
 
@@ -86,7 +107,8 @@ https://<你的用户名>.github.io/tanzi-site/privacy.html
   "sites": {
     "4d4y":     { "users": ["someone"], "threads": [3469094], "posts": [71234567] },
     "chiphell": { "users": [], "threads": [], "posts": [] },
-    "v2ex":     { "users": [], "threads": [], "posts": [-1234567] }
+    "v2ex":     { "users": [], "threads": [], "posts": [-1234567] },
+    "nga":      { "users": [], "threads": [], "posts": [] }
   }
 }
 ```
