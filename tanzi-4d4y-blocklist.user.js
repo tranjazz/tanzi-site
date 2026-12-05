@@ -27,7 +27,7 @@
     // 这个 token 本来就是给网页用的、会写在网页里，不是密码；名单在每个人自己的私有库里，拿着它也看不到别人的。
     apiToken: 'deb48db0f5264253562c4a8addba90a0383d1d89fbc6ff54bb5202e3211d2627',
     // App Store、TestFlight 装的坛子用正式环境；Xcode 直接装的调试版用开发环境，测试时改成 'development'。
-    environment: 'development',
+    environment: 'production',
     recordType: 'BlockList',
     recordName: 'blocklist.4d4y',
     field: 'names',
