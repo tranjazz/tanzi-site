@@ -90,7 +90,7 @@ https://<你的用户名>.github.io/tanzi-site/privacy.html
 1. 点链接核实
 2. 改 `moderation.json`，按括号里的站点 id 找到对应那一段：
    - 逐出这个人：用户名加进 `users`（不分大小写）
-   - 移除一楼：pid 加进 `posts`（V2EX 的主楼 pid 是负的帖子号，照抄邮件里的数字）
+   - 移除一楼：pid 加进 `posts`（V2EX、NGA、LINUX SB 的主楼 pid 是负的帖子号，照抄邮件里的数字，负号别丢）
    - 移除整个帖子：tid 加进 `threads`
    - 某个词以后一律过滤：加进最外层的 `keywords`（所有论坛通用）
 3. 推到 GitHub。Pages 一两分钟生效，App 回到前台时最多再等 30 分钟就会拉到
@@ -107,12 +107,17 @@ https://<你的用户名>.github.io/tanzi-site/privacy.html
     "v2ex":     { "users": [], "threads": [], "posts": [-1234567] },
     "nga":      { "users": [], "threads": [], "posts": [] },
     "enshan":   { "users": [], "threads": [], "posts": [] },
-    "stage1st": { "users": [], "threads": [], "posts": [] }
+    "stage1st": { "users": [], "threads": [], "posts": [] },
+    "linuxdo":  { "users": [], "threads": [], "posts": [] },
+    "linuxsb":  { "users": [], "threads": [], "posts": [] },
+    "nodeseek": { "users": [], "threads": [], "posts": [] },
+    "deepflood": { "users": [], "threads": [], "posts": [] }
   }
 }
 ```
 
-六个论坛的键（`ForumSite.id`）：4D4Y 是 `4d4y`、Chiphell `chiphell`、V2EX `v2ex`、NGA `nga`、恩山 `enshan`、Stage1st `stage1st`，
-就是举报邮件「论坛：」后面括号里的那个。少一段不会出错（那个论坛当成没有要移除的），可键写错了那一段就不生效。
+各论坛的键（`ForumSite.id`）：4D4Y 是 `4d4y`、Chiphell `chiphell`、V2EX `v2ex`、NGA `nga`、恩山 `enshan`、Stage1st `stage1st`、
+LINUX DO `linuxdo`（3.8 build 78 起）、LINUX SB `linuxsb`（3.9 build 11 起）、NodeSeek `nodeseek`（3.9 build 75 起）、DeepFlood `deepflood`（3.9 build 76 起），就是举报邮件「论坛：」后面括号里的那个。
+NodeSeek、DeepFlood 的楼层号（`posts`）是楼层上的 `data-comment-id`，不是楼号。少一段不会出错（那个论坛当成没有要移除的），可键写错了那一段就不生效。
 
 **JSON 写错了 App 会忽略整份新名单、继续用上一份**，推之前可以用 `python -m json.tool moderation.json` 检查一下。

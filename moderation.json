@@ -6,6 +6,10 @@
     "v2ex": { "users": [], "threads": [], "posts": [] },
     "nga": { "users": [], "threads": [], "posts": [] },
     "enshan": { "users": [], "threads": [], "posts": [] },
-    "stage1st": { "users": [], "threads": [], "posts": [] }
+    "stage1st": { "users": [], "threads": [], "posts": [] },
+    "linuxdo": { "users": [], "threads": [], "posts": [] },
+    "linuxsb": { "users": [], "threads": [], "posts": [] },
+    "nodeseek": { "users": [], "threads": [], "posts": [] },
+    "deepflood": { "users": [], "threads": [], "posts": [] }
   }
 }
